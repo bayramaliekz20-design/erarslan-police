@@ -567,7 +567,7 @@ function panel(){
   const sgun=sat.filter(r=>r.tanzim===td);
   const sg=v=>`<span class="${v<0?"neg":""}">${tl(v)}</span>`;
   const kp=(l,v,t)=>`<button class="kpi" data-go="${t||""}"><small>${l}</small><b>${v}</b></button>`;
-  return`<div class="kpis hs">${kp("Toplam poliçe",act.length,"")}${kp("Aktif",c("Aktif"),"Aktif")}${kp("10 gün içinde bitecek",c("10 Gün İçinde"),"10 Gün İçinde")}${kp("Süresi dolan",c("Süresi Doldu"),"Süresi Doldu")}${kp("Tarih girilmeli",c("Tarih Girilmeli"),"Tarih Girilmeli")}${rows.some(r=>!["M. Kaybı","Satış"].includes(r.takip)&&r.bitis&&kalanGun(r)!==null&&kalanGun(r)<=30&&kalanGun(r)>=-30&&!["Yenilendi","Kaybedildi"].includes(r.yenDurum))?`<button class="kpi" data-tab="Y"><small>Yenileme bekleyen (30 gün)</small><b>${rows.filter(r=>!["M. Kaybı","Satış"].includes(r.takip)&&r.bitis&&kalanGun(r)!==null&&kalanGun(r)<=30&&kalanGun(r)>=-30&&!["Yenilendi","Kaybedildi"].includes(r.yenDurum)).length}</b></button>`:""}${lost?`<button class="kpi" data-tab="M"><small>M. Kaybı</small><b>${lost}</b></button>`:""}</div>
+  return`<div class="kpis hs">${kp("Toplam poliçe",act.length,"")}${kp("Aktif",c("Aktif"),"Aktif")}${kp("10 gün içinde bitecek",c("10 Gün İçinde"),"10 Gün İçinde")}${kp("Süresi dolan",c("Süresi Doldu"),"Süresi Doldu")}${kp("Tarih girilmeli",c("Tarih Girilmeli"),"Tarih Girilmeli")}</div>
 <div class="home">${bdayPanel()}${quickPanel()}</div>
 ${adminBox()}
 <div class="panel p-day" id="dayP">${dayInner()}</div>
