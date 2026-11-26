@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
+<head><script>try{const t=localStorage.getItem("erTheme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -86,6 +86,7 @@ label{display:block;font-size:12px;color:var(--mut)}label input,label select,lab
   <span class="sp"></span>
   <span id="syncSt" class="slogan"></span><button class="btn ghost" id="bSync">Excel ile eşitle</button>
   <details id="advX" class="advx"><summary class="btn ghost">Gelişmiş ▾</summary><div class="advm"><button class="btn ghost" id="bImp">Excel’den aktar</button><button class="btn ghost" id="bExp">Excel’e aktar</button></div></details>
+  <button class="btn ghost" id="bTheme" title="Aydınlık / karanlık mod" aria-label="Aydınlık / karanlık mod">🌙</button>
   <input type="file" id="file" accept=".xlsx,.xls" hidden>
 </header>
 <nav><button id="tP" class="on">Ana Sayfa</button><button id="tH">Muhasebe</button><button id="tL">Poliçeler</button><button id="tC">Müşteriler</button><button id="tY">Yenilemeler</button><button id="tR">Raporlar</button><button id="tG">Mesajlar</button><button id="tA">Arşiv</button><button id="tM">M. Kaybı</button><button id="tT">Silinenler</button><button id="tReset" hidden title="Sekme sırasını varsayılana döndür">↺</button></nav>
@@ -790,6 +791,7 @@ async function loadOrder(){
   $("#tReset").onclick=()=>{applyOrder(TABS_DEF);saveOrder();toast("Varsayılan sıra geri yüklendi")};
 })();
 let _bd=iso(new Date());const bdTick=()=>{const t=iso(new Date());if(t!==_bd){if(day===_bd)day=t;_bd=t;if(tab==="P"&&!$("#dlg").open)render()}};setInterval(bdTick,30000);document.addEventListener("visibilitychange",bdTick);
+(()=>{const cur=()=>document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),ic=()=>{const t=$("#bTheme");if(t)t.textContent=cur()==="dark"?"☀️":"🌙"};ic();$("#bTheme").onclick=()=>{const n=cur()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("erTheme",n)}catch{}ic()}})();
 $("#bSync").onclick=()=>syncSheet(true);setInterval(()=>{if(!document.hidden)syncSheet(false)},90000);$("#logo").src=$("#ico").href;
 
 /* ===== Ekip: kullanıcılar, çevrimiçi, mesajlaşma ===== */
