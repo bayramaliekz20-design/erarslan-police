@@ -306,7 +306,7 @@ function issues(r,list){
   if(!digits(r.tel))o.push("Telefon yok");else if(!telOk(r.tel))o.push("Telefon formatı hatalı");
   if(tk==="Poliçeleşti"||tk==="Satış"){
     if(!r.tanzim)o.push("Tanzim tarihi yok");if(!r.bitis)o.push("Bitiş tarihi yok");if(!T(r.pno))o.push("Poliçe no yok");if(r.prim===""||r.prim==null)o.push("Prim yok");
-    if(r.tanzim){const ref=Date.parse((r.olusturma||new Date().toISOString()).slice(0,10)),d=Date.parse(r.tanzim);if(d>ref+864e5*3)o.push("Tanzim tarihi ileri tarihli: "+dt(r.tanzim)+" (günlük/aylık toplama girmez, ay/yıl yanlış olabilir)");else if(ref-d>864e5*60)o.push("Tanzim tarihi çok eski: "+dt(r.tanzim)+" (bugünün toplamına girmez, ay/yıl yanlış olabilir)")}}
+    if(r.tanzim){const ref=Date.parse((r.olusturma||new Date().toISOString()).slice(0,10)),d=Date.parse(r.tanzim);if(d>Math.max(ref,Date.parse(new Date().toISOString().slice(0,10)))+864e5*3)o.push("Tanzim tarihi ileri tarihli: "+dt(r.tanzim)+" (günlük/aylık toplama girmez, ay/yıl yanlış olabilir)");else if(ref-d>864e5*60)o.push("Tanzim tarihi çok eski: "+dt(r.tanzim)+" (bugünün toplamına girmez, ay/yıl yanlış olabilir)")}}
   const L=(list||rows).filter(x=>x.id!==r.id&&x.takip!=="M. Kaybı"&&(x.takip==="Satış")===(tk==="Satış")),who=x=>`${T(x.ad)} · ${T(x.brans)||"-"}${x.pno?" · "+x.pno:""}`;
   const dp=T(r.pno)?L.find(x=>T(x.pno)===T(r.pno)):null;
   if(dp)o.push("Aynı poliçe no başka kayıtta var: "+who(dp));
