@@ -70,6 +70,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .chip.bad{color:var(--bad);border-color:var(--bad)}.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.ok{color:var(--ok);border-color:var(--ok)}
 .tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .scroll{overflow-x:auto}
+.advx{position:relative}.advx>summary{list-style:none;cursor:pointer}.advx>summary::-webkit-details-marker{display:none}.advm{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:170px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.advm .btn{width:100%;text-align:left;color:var(--ink)!important;border-color:var(--line)!important}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(680px,94vw);padding:16px;max-height:92vh}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
@@ -84,8 +85,7 @@ label{display:block;font-size:12px;color:var(--mut)}label input,label select,lab
   <div><div class="brand">Erarslan Sigorta</div><div class="slogan">Hazırlıklı olmak iyidir.</div></div>
   <span class="sp"></span>
   <span id="syncSt" class="slogan"></span><button class="btn ghost" id="bSync">Excel ile eşitle</button>
-  <button class="btn ghost" id="bImp">Excel’den aktar</button>
-  <button class="btn ghost" id="bExp">Excel’e aktar</button>
+  <details id="advX" class="advx"><summary class="btn ghost">Gelişmiş ▾</summary><div class="advm"><button class="btn ghost" id="bImp">Excel’den aktar</button><button class="btn ghost" id="bExp">Excel’e aktar</button></div></details>
   <input type="file" id="file" accept=".xlsx,.xls" hidden>
 </header>
 <nav><button id="tP" class="on">Ana Sayfa</button><button id="tH">Muhasebe</button><button id="tL">Poliçeler</button><button id="tC">Müşteriler</button><button id="tY">Yenilemeler</button><button id="tR">Raporlar</button><button id="tG">Mesajlar</button><button id="tA">Arşiv</button><button id="tM">M. Kaybı</button><button id="tT">Silinenler</button><button id="tReset" hidden title="Sekme sırasını varsayılana döndür">↺</button></nav>
@@ -572,7 +572,7 @@ ${adminBox()}
 <div class="panel p-day" id="dayP">${dayInner()}</div>
 ${showYC()?`<div class="panel p-yil"><b>Yıl sonu:</b> ${ycYears().y} kayıtlarını arşivleyip ${ycYears().ny} yılını başlatabilirsiniz. <button class="btn" data-yc="1" style="margin-left:6px">${ycYears().ny} yılına geç</button></div>`:""}
 ${dataCheck()}
-${rows.length?"":`<div class="empty">Henüz kayıt yok. Üstteki “Excel’den aktar” ile dosyanı yükle ya da Poliçeler sekmesinden yeni kayıt ekle.</div>`}`;
+${rows.length?"":`<div class="empty">Henüz kayıt yok. Üstteki “Gelişmiş ▾ → Excel’den aktar” ile dosyanı yükle ya da Poliçeler sekmesinden yeni kayıt ekle.</div>`}`;
 }
 let acm=iso(new Date()).slice(0,7);
 function muhasebe(){
@@ -736,7 +736,8 @@ function edit(r,pref,renewId){
 
 /* Excel içe / dışa aktarma */
 const toIso=v=>{if(!v)return"";if(v instanceof Date&&!isNaN(v)){return iso(new Date(v.getTime()+432e5))}const m=String(v).match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""};
-$("#bImp").onclick=()=>$("#file").click();
+$("#bImp").onclick=()=>{$("#advX").open=false;$("#file").click()};
+document.addEventListener("click",e=>{const d=$("#advX");if(d&&d.open&&!d.contains(e.target))d.open=false});
 $("#file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
@@ -802,7 +803,7 @@ function unread(){return CHAT.filter(m=>m.uid!==ME&&(m.t||0)>chatRead).length}
 function updTab(){const e=document.querySelector("#tG");if(!e)return;const n=unread();const t="Mesajlar"+(n?` (${n})`:"");if(e.textContent!==t)e.textContent=t}
 async function markRead(){const t=Date.now();chatRead=t;updTab();try{if(db&&ME)await db.collection("data/users/"+ME).doc("chatread").set({t})}catch{}}
 const calcOwner=()=>{OWNER=ADM?ME===ADM:RAWOWN};
-function applyRole(){["#bSync","#bImp","#bExp"].forEach(q=>{const e=$(q);if(e)e.hidden=!OWNER});const st=$("#syncSt");if(st){if(!OWNER)st.textContent="Excel eşitlemesi yönetici tarafından yapılır";else if(/yönetici tarafından yapılır/.test(st.textContent))st.textContent=""}}
+function applyRole(){["#bSync","#advX"].forEach(q=>{const e=$(q);if(e)e.hidden=!OWNER});const st=$("#syncSt");if(st){if(!OWNER)st.textContent="Excel eşitlemesi yönetici tarafından yapılır";else if(/yönetici tarafından yapılır/.test(st.textContent))st.textContent=""}}
 function adminBox(){if(!db||!ME)return"";
   if(!ADM&&RAWOWN)return`<div class="panel p-yil"><b>Yönetici henüz seçilmedi.</b> Şu an Excel eşitlemesi, yönetici sayılan herkeste açık. Excel’e yalnızca bu hesabın yazmasını istiyorsan: <button class="btn" data-adm="set" style="margin-left:6px">Yönetici Ben Olayım</button></div>`;
   if(ADM)return`<div class="meta" style="margin:0 0 8px">👑 Yönetici: <b>${esc(nmOf(ADM))}</b>${ME===ADM?` · <button class="btn ghost" data-adm="rel" style="padding:2px 8px;font-size:12px">Yöneticiliği Bırak</button>`:""}</div>`;
