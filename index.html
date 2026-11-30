@@ -393,6 +393,14 @@ function lostDialog(r){
     const s=await sheetUpdate(r,o);if(s==="ok")await save({...o,xh:hashOf(o)});
     toast(s==="ok"?"M. Kaybı yapıldı, Excel’de de güncellendi":"M. Kaybı yapıldı"+(s==="none"?"; Excel’de eşleşen satır bulunamadı":s==="many"?"; Excel’de birden fazla eşleşme var, dokunulmadı":", ancak Excel’e yazılamadı"))};
 }
+async function teklifGo(r){
+  const uid=await who(),now=new Date().toISOString();
+  const o={...r,takip:"Teklif",yenDurum:"Teklif Verildi",yenTarih:iso(new Date()),degistiren:uid||"",degistirme:now};
+  lastOp=Date.now();
+  try{await save(o)}catch{toast("Kaydedilemedi");return}
+  toast("Teklif verildi, Excel güncelleniyor...");
+  const s=await sheetUpdate(r,o);if(s==="ok")await save({...o,xh:hashOf(o)});
+  toast(s==="ok"?"Teklif verildi, Excel’de de Teklif olarak güncellendi":"Teklif verildi"+(s==="none"?"; Excel’de eşleşen satır bulunamadı":s==="many"?"; Excel’de birden fazla eşleşme var, dokunulmadı":", ancak Excel’e yazılamadı"))}
 function grp(list,f){const m={};list.forEach(r=>{const k=T(f(r))||"(Belirtilmemiş)";if(!m[k])m[k]={n:0,p:0};if(r.takip==="Satış")m[k].p+=(+r.prim||0)-(+r.iade||0);else{m[k].n++;m[k].p+=+r.prim||0}});return Object.entries(m).sort((a,b)=>b[1].p-a[1].p)}
 function reportTab(){
   const inm=rows.filter(r=>r.tanzim&&r.tanzim.slice(0,7)===rm&&(r.takip==="Poliçeleşti"||r.takip==="Satış")),pol=inm.filter(r=>r.takip==="Poliçeleşti"),sat=inm.filter(r=>r.takip==="Satış");
@@ -429,6 +437,7 @@ function bind2(){
     c.querySelectorAll("select,input,a,button").forEach(x=>x.addEventListener("click",e=>e.stopPropagation()));
     const r=()=>rows.find(x=>x.id===c.dataset.id);
     c.querySelector(".ydur").onchange=async e=>{const o=r();if(!o)return;const v=e.target.value;if(v==="Kaybedildi"){lostDialog(o);return}
+      if(v==="Teklif Verildi"&&o.takip!=="Teklif"){teklifGo(o);return}
       try{await save({...o,yenDurum:v,yenTarih:iso(new Date())});toast("Yenileme durumu: "+v)}catch{toast("Kaydedilemedi")}};
     c.querySelector(".ynot").onchange=async e=>{const o=r();if(!o)return;try{await save({...o,yenNot:e.target.value.trim()});toast("Not kaydedildi")}catch{toast("Kaydedilemedi")}};
     c.querySelector(".ykay").onclick=()=>{const o=r();if(o)lostDialog(o)};
@@ -661,7 +670,9 @@ function edit(r,pref,renewId){
   const upTpl=()=>{const a=$("#twa");if(!a)return;const o=collect(),l=waLink(o.tel,fill(TPL[+$("#tpl").value][1],o));a.href=l||"#";a.style.opacity=l?1:.5};
   const warnNow=()=>{if(!$("#warn"))return;const is=issues(collect(),rows);$("#warn").textContent=is.length?"⚠ "+is.join(" · "):"";const b=$("#x_save");if(b&&b.dataset.ok){delete b.dataset.ok;b.textContent="Kaydet"}};
   const live2=()=>{live();const lb=$("#lostBox");if(lb)lb.hidden=$("#f_takip").value!=="M. Kaybı"};
-  ["takip","prim","iade"].forEach(k=>{const e=$("#f_"+k);e.addEventListener("input",live2);e.addEventListener("change",live2)});live2();warnNow();upTpl();
+  ["takip","prim","iade"].forEach(k=>{const e=$("#f_"+k);e.addEventListener("input",live2);e.addEventListener("change",live2)});live2();
+  $("#f_takip").addEventListener("change",()=>{if($("#f_takip").value==="Teklif")$("#f_yenDurum").value="Teklif Verildi"});
+  $("#f_yenDurum").addEventListener("change",()=>{if($("#f_yenDurum").value==="Teklif Verildi"){$("#f_takip").value="Teklif";live2()}});warnNow();upTpl();
   $("#dlg").oninput=$("#dlg").onchange=()=>{if($("#warn")){warnNow();upTpl()}};
   if(n){let af=null;const box=$("#afBox"),set=(k,v)=>{$("#f_"+k).value=v},clr=()=>{if(af){["tc","dogum","tel"].forEach(k=>{if($("#f_"+k).value===af[k])set(k,"")});af=null}};
     const apply=c=>{af={tc:c.tc||"",dogum:c.dogum?dt(c.dogum):"",tel:c.tel?normTel(c.tel):""};set("ad",c.ad);set("tc",af.tc);set("dogum",af.dogum);set("tel",af.tel);
@@ -720,6 +731,8 @@ function edit(r,pref,renewId){
     const uid=await who(),now=new Date().toISOString();
     const o={...collect(),id:r.id||"p"+Date.now(),olusturan:r.olusturan||uid||"",olusturma:r.olusturma||now,xh:r.xh||"",degistiren:uid||"",degistirme:now};
     if(o.takip==="M. Kaybı"&&o.yenDurum!=="Kaybedildi")o.yenDurum="Kaybedildi";
+    if(o.yenDurum==="Teklif Verildi"&&r.yenDurum!=="Teklif Verildi")o.takip="Teklif";
+    else if(o.takip==="Teklif"&&r.takip!=="Teklif"&&o.yenDurum!=="Teklif Verildi"){o.yenDurum="Teklif Verildi";o.yenTarih=iso(new Date())}
     applyRules(o);
     if(!o.ad){dlgWarn("Müşteri adı gerekli");return}
     for(const[k,l,t]of F)if(t==="date"){const v=$("#f_"+k).value.trim();if(v&&!dateOk(v)){dlgWarn(l+": geçerli bir tarih yazın (GG.AA.YYYY)");return}}
