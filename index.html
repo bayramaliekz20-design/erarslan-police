@@ -748,6 +748,22 @@ function edit(r,pref,renewId){
   };
 }
 
+/* pencere dışına tıklayınca kapat; kaydedilmemiş değişiklik varsa sor */
+(()=>{const D=$("#dlg");let snap="",downOut=false;
+  const val=()=>[...D.querySelectorAll("input,select,textarea")].filter(e=>e.type!=="file"&&!e.closest(".dlgAsk")).map(e=>e.type==="checkbox"?e.checked:e.value).join("\u0001");
+  const so=D.showModal.bind(D);D.showModal=()=>{so();setTimeout(()=>{snap=val()},0)};
+  const out=e=>{const b=D.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};
+  const cancel=()=>{const ask=D.querySelector(".dlgAsk");if(ask)ask.remove();const c=["#x_cancel","#l_c","#c_close","#yc_c","#v_c"].map(x=>D.querySelector(x)).find(Boolean);if(c)c.click();else D.close()};
+  D.addEventListener("mousedown",e=>{downOut=e.target===D&&out(e)});
+  D.addEventListener("click",e=>{if(e.target!==D||!out(e)||!downOut)return;downOut=false;
+    if([...D.querySelectorAll("button")].some(b=>b.disabled))return; /* PDF yükleme / işlem sürüyor */
+    if(val()===snap){cancel();return}
+    if(D.querySelector(".dlgAsk"))return;
+    const k=document.createElement("div");k.className="dlgAsk panel2";k.style.cssText="position:sticky;top:0;z-index:5;margin:0 0 10px;border:1px solid var(--bad)";
+    k.innerHTML=`<b>Kaydedilmemiş değişiklikler var.</b> Çıkarsanız değişiklikler kaybolur.<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn ghost" data-k="0">Formda kal</button><button type="button" class="btn del" data-k="1">Kaydetmeden çık</button></div>`;
+    D.prepend(k);D.scrollTop=0;
+    k.querySelector('[data-k="0"]').onclick=()=>k.remove();k.querySelector('[data-k="1"]').onclick=cancel});
+})();
 /* Excel içe / dışa aktarma */
 const toIso=v=>{if(!v)return"";if(v instanceof Date&&!isNaN(v)){return iso(new Date(v.getTime()+432e5))}const m=String(v).match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""};
 $("#bImp").onclick=()=>{$("#advX").open=false;$("#file").click()};
