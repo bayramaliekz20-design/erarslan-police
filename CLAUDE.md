@@ -6,7 +6,7 @@ Bu kurallar kullanıcı tarafından konmuştur. Her yeni sürümde ve her deği�
 - Kullanıcının asıl kullandığı uygulama Claude sayfasıdır: https://claude.ai/artifact/PdKeQA21sFc89mCVSg9qXa
   Değişiklikler doğrudan bu sayfaya yayınlanır. Sayfanın kodu bu depodaki `index.html` ile aynı değildir; birine yapılan değişiklik diğerine kendiliğinden geçmez.
 - Netlify yayını (bu depodaki `index.html`) kredi gelene kadar beklemededir.
-- Sayfayı başka bir oturum değiştirmişse (ör. başlığın "ERARSLAN" yapılması) o değişiklik korunur.
+- Sayfanın adı **Erarslan Sigorta Takip**'tir ve claude.ai kenar çubuğuna sabitlenmiştir. Sayfayı başka bir oturum değiştirmişse o değişiklik korunur.
 
 ## PDF ve Drive
 1. **Klasör:** PDF'ler `bayramaliekz20@gmail.com` Drive'ındaki **Erarslan Sigorta - Poliçe Evrakları** klasörünün altına, tanzim tarihinin yılına ve ayına göre konur: `ERARSLAN SİGORTA <yıl>` / `<AY>` (ör. `ERARSLAN SİGORTA 2026 / KASIM`). Klasör yoksa açılır. Tanzim tarihi boşsa bugünün ayı kullanılır.
