@@ -1,5 +1,5 @@
 /**
- * Erarslan Sigorta - Poliçe Takip | PDF → Google Drive yükleme  (v8, TEK DOSYA)
+ * Erarslan Sigorta - Poliçe Takip | PDF → Google Drive yükleme  (v7, TEK DOSYA)
  *
  * Kurulum : Uzantılar > Apps Script > buradaki her şeyi silip bu kodu yapıştırın > Kaydedin (Ctrl+S).
  * Test    : Sayfayı yenileyin > 📎 Evrak > Kurulum testi  (ilk seferde izin isteyecektir).
@@ -23,11 +23,6 @@
  *             "Müşteri adı - Poliçe no - sizin dosya adınız.pdf"
  *           Poliçe no boşsa yerine branş yazılır, o da yoksa bu kısım atlanır.
  *           Dosya adındaki / \ : * ? " < > | işaretleri boşluğa çevrilir.
- *
- * v8      : UYGULAMADAN BÜYÜK PDF KUYRUĞU. Claude platformu büyük PDF'leri doğrudan göndermiyor; uygulama onları
- *           parçalar halinde "<ana klasör>/_PDF_KUYRUK" klasörüne yazar. Bu betik her dakika kuyruğa bakar (kuyrukIsle),
- *           parçaları birleştirir, PDF'i TANZİM tarihine göre yıl/ay klasörüne koyar ve linki satıra yazar
- *           (satır "Uygulama No (silme)" sütunundaki numarayla bulunur). Kurulum: 📎 Evrak > "Uygulama PDF kuyruğunu kur (bir kez)".
  *
  * Sonuç   : PDF Drive'a yüklenir, Drive linki "PDF Linki (Drive)" sütununa DÜZ METİN olarak yazılır;
  *           yandaki "PDF" sütunundaki "📄 PDF Aç" formülü onu tıklanabilir yapar.
@@ -54,7 +49,6 @@ var COLS = {
   police: ['Poliçe No'],
   brans: ['Sigorta Branşı', 'Branş'],
   tanzim: ['Tanzim Tarihi', 'Poliçe Tanzim Tarihi', 'Tanzim'],
-  appId: ['Uygulama No (silme)', 'Uygulama No'],
   link: ['PDF Linki (Drive)', 'PDF / Evrak Linki', 'PDF Linki', 'Evrak Linki'],
   open: ['PDF', 'PDF Aç']
 };
@@ -68,9 +62,6 @@ function onOpen() {
     .createMenu('📎 Evrak')
     .addItem('PDF Yükle (seçili satır)', 'showUploadDialog')
     .addItem('Ana evrak klasörünü göster', 'showRootFolder')
-    .addSeparator()
-    .addItem('Uygulama PDF kuyruğunu kur (bir kez)', 'kuyrukKur')
-    .addItem('Uygulama PDF kuyruğunu şimdi işle', 'kuyrukSimdi')
     .addSeparator()
     .addItem('Dağınık PDF\'ler – Önizleme', 'daginikOnizle')
     .addItem('Dağınık PDF\'ler – Klasörle', 'daginikKlasorle')
@@ -160,76 +151,6 @@ function uploadPdf(row, musteri, fileName, base64) {
   sh.getRange(row, linkCol).setValue(url);          // düz metin: "PDF Aç" formülü bunu kullanır
   ensureOpenFormula_(sh, t, linkCol, row);
   return { url: url, label: YEAR_PREFIX + info.yil + ' › ' + info.ay, tanzimOk: info.tanzimOk };
-}
-
-/* ============== UYGULAMA PDF KUYRUĞU (v8) ============== */
-
-var KUYRUK_ADI = '_PDF_KUYRUK';
-
-/** Her dakika çalışan zamanlayıcıyı kurar (öncekini silip yeniden). Bir kez çalıştırmak yeterli. */
-function kuyrukKur() {
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'kuyrukIsle') ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger('kuyrukIsle').timeBased().everyMinutes(1).create();
-  var n = kuyrukIsle();
-  notify_('✔ Uygulama PDF kuyruğu kuruldu. Uygulamadan gönderilen büyük PDF\'ler her dakika işlenir.' + (n ? '\nŞimdi işlenen: ' + n : ''));
-}
-
-function kuyrukSimdi() {
-  var n = kuyrukIsle();
-  notify_(n ? '✔ İşlenen PDF: ' + n : 'Kuyrukta işlenecek PDF yok (ya da satırı henüz Excel\'de değil).');
-}
-
-/** Kuyruktaki tamamlanmış PDF'leri birleştirir, yıl/ay klasörüne koyar, linki satıra yazar. İşlenen sayısını döner. */
-function kuyrukIsle() {
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return 0;
-  var islenen = 0;
-  try {
-    var kq = subFolder_(getRootFolder_(), KUYRUK_ADI);
-    var dosyalar = [], ada = {}, it = kq.getFiles();
-    while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) { dosyalar.push(f); ada[f.getName()] = f; } }
-    var simdi = Date.now();
-    dosyalar.filter(function (f) { return /\.json$/i.test(f.getName()); }).forEach(function (mf) {
-      try {
-        var uid = mf.getName().replace(/\.json$/i, ''), m = JSON.parse(mf.getBlob().getDataAsString());
-        var n = +m.parcalar || 0, parcalar = [];
-        for (var i = 1; i <= n; i++) { var pf = ada[uid + '.parca' + i + '-' + n + '.txt']; if (pf) parcalar.push(pf); }
-        var yas = simdi - (+m.t || simdi);
-        if (!n || parcalar.length < n) {               // parçalar henüz tamamlanmadı
-          if (yas > 6 * 3600e3) { parcalar.concat([mf]).forEach(function (p) { p.setTrashed(true); }); }
-          return;
-        }
-        var found = findSheet_(), row = 0;
-        if (found) {
-          var sh = found.sheet, t = found.table, idc = findCol_(t.map, COLS.appId);
-          var last = sh.getLastRow();
-          if (idc && last > t.headerRow) {
-            var ids = sh.getRange(t.headerRow + 1, idc, last - t.headerRow, 1).getValues();
-            for (var r = 0; r < ids.length; r++) { if (String(ids[r][0]).trim() === String(m.id)) { row = t.headerRow + 1 + r; break; } }
-          }
-        }
-        if (!row && yas < 30 * 60e3) return;           // kayıt Excel'e henüz yazılmamış: biraz bekle
-        var b64 = parcalar.map(function (p) { return p.getBlob().getDataAsString(); }).join('');
-        var ad = clean_(String(m.ad || 'police').replace(/\.pdf$/i, '')) + '.pdf';
-        var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', ad);
-        var yil = String(m.yil || '').replace(/\D/g, ''), ay = AYLAR.indexOf(m.ay) >= 0 ? m.ay : '';
-        if (!yil || !ay) { var bug = tanzimYer_(''); yil = yil || bug.yil; ay = ay || bug.ay; }
-        var file = getMonthFolder_(yil, ay).createFile(blob);
-        if (row) {
-          var lc = ensureLinkColumn_(found.sheet, found.table);
-          found.sheet.getRange(row, lc).setValue(file.getUrl());
-          ensureOpenFormula_(found.sheet, found.table, lc, row);
-        }
-        parcalar.concat([mf]).forEach(function (p) { p.setTrashed(true); });
-        islenen++;
-      } catch (e) { Logger.log('Kuyruk hatası ' + mf.getName() + ': ' + (e && e.message || e)); }
-    });
-  } finally {
-    lock.releaseLock();
-  }
-  return islenen;
 }
 
 /* ================= DAĞINIK PDF'LERİ KLASÖRLEME (v6) ================= */
