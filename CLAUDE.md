@@ -20,6 +20,8 @@ Bu kurallar kullanıcı tarafından konmuştur. Her yeni sürümde ve her deği�
 5. Uygulamadan yapılan kayıtlar Excel'e (`Poliçe Takip` sayfası) yazılırken PDF linki de yazılır. Excel formülleri bozulmaz.
 6. Excel'deki **📎 Evrak** menüsü (dosyaya gömülü Apps Script, güncel kodu: `apps-script/Evrak.gs`) da 1, 2 ve 5. kurallara aynen uyar.
 
+> Teknik not (2026-12-02): Claude platformu PDF'i dosya aktarımı (`$file`) ile artık kabul etmiyor. 700 KB'a kadar PDF'ler doğrudan base64 ile yüklenir; daha büyükleri uygulama `Poliçe Evrakları/_PDF_KUYRUK` klasörüne parça parça yazar, Evrak betiğinin `kuyrukIsle` zamanlayıcısı (her dakika) birleştirip yıl/ay klasörüne koyar ve linki Excel'e yazar. Uygulama, Excel'de dolu olan PDF linkini kendi tarafında link boşken silmez. Formdaki tanzim tarihi `GG.AA.YYYY` biçimindedir; klasör seçiminde ISO'ya çevrilmelidir.
+
 ## Uygulama davranışları
 7. **Teklif eşlemesi:** Yenileme durumu "Teklif Verildi" ile Takip Hakkında "Teklif" iki yönlü bağlıdır ve Excel'e de öyle yazılır.
 8. **Pencereler:** Pencerenin dışına tıklanınca kapanır. Kaydedilmemiş değişiklik varsa önce sorar ("Formda kal / Kaydetmeden çık").
