@@ -19,6 +19,7 @@ Bu kurallar kullanıcı tarafından konmuştur. Her yeni sürümde ve her deği�
 ## Excel (Google E-Tablolar)
 5. Uygulamadan yapılan kayıtlar Excel'e (`Poliçe Takip` sayfası) yazılırken PDF linki de yazılır. Excel formülleri bozulmaz.
 6. Excel'deki **📎 Evrak** menüsü (dosyaya gömülü Apps Script, güncel kodu: `apps-script/Evrak.gs`) da 1, 2 ve 5. kurallara aynen uyar.
+6a. **Süresi dolanlar:** Takip Durumu "Süresi Doldu" olan satırlar (M. Kaybı hariç) Excel'de **lavanta/mor** renkle gösterilir (koşullu biçim, satırın tamamı; T sütunu kendi kırmızısında kalır) ve sıralamada güncel poliçelerin altına, Satış/M. Kaybı bloğunun üstüne taşınır. Sıra: güncel poliçeler (bitişe göre) → süresi dolanlar → Satış/M. Kaybı. Uygulama bunu her kayıtta ve her eşitlemede yapar (`suresiDolanAlta`).
 
 > Teknik not (2026-12-02): Claude platformu PDF'i dosya aktarımı (`$file`) ile artık kabul etmiyor; doğrudan base64 gönderimi ~1 MB ile sınırlı. Bu yüzden uygulama 700 KB'a kadar PDF'leri yükler; daha büyük PDF'te kullanıcıyı Excel'deki **📎 Evrak → PDF Yükle**'ye yönlendirir. Kullanıcı kuyruk/parçalı yükleme istemedi (kaldırıldı). Uygulama, Excel'de dolu olan PDF linkini kendi tarafında link boşken silmez. Formdaki tanzim tarihi `GG.AA.YYYY` biçimindedir; klasör seçiminde ISO'ya çevrilmelidir.
 
