@@ -2,6 +2,10 @@
 
 Bu kurallar kullanıcı tarafından konmuştur. Her yeni sürümde ve her değişiklikte korunmalıdır. Bir istek bu kurallardan biriyle çelişiyorsa, değiştirmeden önce kullanıcıya sorun.
 
+## Kısa adlar (kullanıcı yazışmada böyle der)
+- **"erarslan uygulama"** = Claude sayfası "Erarslan Sigorta Takip" (aşağıdaki link).
+- **"excel takip"** = Google E-Tablolar dosyası **"Erarslan Sigorta Takip"** (kimlik `12rdK2Evsex6VFGZgAb5tRgDW5VsFCjtjUEgjoMFzsK4`; eski adı "Erarslan Sigorta Poliçe Takip PDF"). Uygulama dosyayı adından değil kimliğinden bulur.
+
 ## Hangi uygulama kullanılıyor
 - Kullanıcının asıl kullandığı uygulama Claude sayfasıdır: https://claude.ai/artifact/PdKeQA21sFc89mCVSg9qXa
   Değişiklikler doğrudan bu sayfaya yayınlanır. Sayfanın kodu bu depodaki `index.html` ile aynı değildir; birine yapılan değişiklik diğerine kendiliğinden geçmez.
