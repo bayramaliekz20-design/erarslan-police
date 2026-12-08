@@ -30,6 +30,12 @@ Bu kurallar kullanıcı tarafından konmuştur. Her yeni sürümde ve her deği�
 
 6c. **Acente (eski adı "Yönlendiren", V sütunu, uygulamada `yon` alanı):** Uygulamada ve Excel'de seçmeli + serbest yazılır. Hazır seçenekler: MFC, ÖZGÜNKAYA. Uygulama listeye daha önce yazılmış acente adlarını da ekler. Excel'deki açılır liste `Listeler!E2:E100`'den gelir; oraya yeni ad eklenebilir. Liste dışı değer de kabul edilir.
 
+## MFC raporu (aylık mutabakat)
+6d. Acente'si **MFC** olan kayıtlar, excel takip'teki **tanzim tarihine** göre ay ay raporlanır. Tablo kullanıcının mutabakat şablonu düzenindedir: sağ üstte TARİH ("Aralık 26" = Aralık 2026, `[$-41F]mmmm yy`), sütunlar Müşteri Ad Soyad / Unvan, Sigorta Branşı, Poliçe No, Sigorta Şirketi, Brüt Prim; 50 satır; TOPLAM = `SUM(G6:G55)`; HAVALE / EFT = `G56-H58+H59` (eski formül boş H56'ya bakıyordu, düzeltildi). Komisyon (H58) ve önceki aydan devir (H59) kullanıcı tarafından **elle** yazılır.
+- **excel takip → "MFC Paneli" sekmesi:** K2 Ay, K3 Yıl açılır listeleri (`Listeler!F`, `Listeler!G`); satırlar FILTER formülüyle canlı dolar.
+- **"MFC Takip"** ayrı E-Tablolar dosyası (kimlik `1s-0hu6G0zK5_V8OruxDmMxy0jOn_QheeySng3rgmSb4`, Drive'ım): her ay ayrı sekme ("Aralık 2026"), "Şablon" sekmesinden çoğaltılır, **sabit değerlerle** yazılır (paylaşılabilir/kopyalanabilir kalsın diye formülle bağlanmaz).
+- **erarslan uygulama → Raporlar → MFC Raporu:** ay seçilir; "MFC Takip'e yaz" o ayın sekmesini açar/günceller; "Excel indir" aynı düzende .xlsx indirir (ExcelJS 4.4.0, şablon sayfaya gömülü).
+
 ## Uygulama davranışları
 7. **Teklif eşlemesi:** Yenileme durumu "Teklif Verildi" ile Takip Hakkında "Teklif" iki yönlü bağlıdır ve Excel'e de öyle yazılır.
 8. **Pencereler:** Pencerenin dışına tıklanınca kapanır. Kaydedilmemiş değişiklik varsa önce sorar ("Formda kal / Kaydetmeden çık").
