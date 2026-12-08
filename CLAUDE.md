@@ -24,6 +24,8 @@ Bu kurallar kullanıcı tarafından konmuştur. Her yeni sürümde ve her deği�
 
 > Teknik not (2026-12-02): Claude platformu PDF'i dosya aktarımı (`$file`) ile artık kabul etmiyor; doğrudan base64 gönderimi ~1 MB ile sınırlı. Bu yüzden uygulama 700 KB'a kadar PDF'leri yükler; daha büyük PDF'te kullanıcıyı Excel'deki **📎 Evrak → PDF Yükle**'ye yönlendirir. Kullanıcı kuyruk/parçalı yükleme istemedi (kaldırıldı). Uygulama, Excel'de dolu olan PDF linkini kendi tarafında link boşken silmez. Formdaki tanzim tarihi `GG.AA.YYYY` biçimindedir; klasör seçiminde ISO'ya çevrilmelidir.
 
+6c. **Acente (eski adı "Yönlendiren", V sütunu, uygulamada `yon` alanı):** Uygulamada ve Excel'de seçmeli + serbest yazılır. Hazır seçenekler: MFC, ÖZGÜNKAYA. Uygulama listeye daha önce yazılmış acente adlarını da ekler. Excel'deki açılır liste `Listeler!E2:E100`'den gelir; oraya yeni ad eklenebilir. Liste dışı değer de kabul edilir.
+
 ## Uygulama davranışları
 7. **Teklif eşlemesi:** Yenileme durumu "Teklif Verildi" ile Takip Hakkında "Teklif" iki yönlü bağlıdır ve Excel'e de öyle yazılır.
 8. **Pencereler:** Pencerenin dışına tıklanınca kapanır. Kaydedilmemiş değişiklik varsa önce sorar ("Formda kal / Kaydetmeden çık").
